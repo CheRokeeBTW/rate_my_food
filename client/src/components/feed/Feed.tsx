@@ -9,7 +9,7 @@ import { getFeed, markPostViewed } from "@/app/services/posts.service";
 import { useState, useEffect } from "react";
 import { createRating } from "@/app/services/rating.service";
 import { useTokenStore } from "@/stores/auth.stores";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Check } from "lucide-react";
 import { Post } from "@/app/helper/types";
 import { FeedProps } from "@/app/helper/types";
 import { CreateRatingT } from "@/app/helper/types";
@@ -138,9 +138,14 @@ export function Feed({ onRequireAuth } : FeedProps){
 
     if (!currentPost) {
         return (
-            <div className="flex justify-center">
-                You've seen all posts
+          <div className={`flex min-h-[min(680px,calc(100svh-118px))] w-full max-w-[900px] flex-col items-center justify-center rounded-[26px] border border-white/10 bg-[#1a1b17]/95 px-6 py-16 text-center transition-all duration-150`}>
+            <div className="mb-7 grid size-16 place-items-center rounded-full border border-[#ff795c]/20 bg-[#ff6542]/10 text-[#ff795c]">
+              <Check className="size-7" />
             </div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff795c]">Every last crumb</p>
+            <h1 className="mt-4 font-display text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">You’re all caught up.</h1>
+            <p role="status" className="mt-5 max-w-xs text-sm leading-6 text-white/50">Come back later to see new delicious posts.</p>
+          </div>
         );
     }
 
