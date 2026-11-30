@@ -72,10 +72,10 @@ export default function RegisterForm({ onClose, onSwitchToLogin } : RegisterForm
       return;
     }
 
-    if (password.length < 4) {
+    if (password.length < 8) {
       setErrors(prev => ({
         ...prev,
-        password: "Password must be at least 4 characters",
+        password: "Password must be at least 8 characters",
       }));
       return;
     }
