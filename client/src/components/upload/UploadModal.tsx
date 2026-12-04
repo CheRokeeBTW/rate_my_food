@@ -66,7 +66,7 @@ export default function UploadModal({
         useState(false);
 
     const [cropRatio, setCropRatio] =
-        useState<number>(4 / 3);
+        useState<number>(NaN);
 
     const [zoom, setZoom] = useState(0);
 
@@ -134,7 +134,7 @@ export default function UploadModal({
         setFile(selectedFile);
         setPreview(url);
 
-        setCropRatio(4 / 3);
+        setCropRatio(NaN);
 
         setZoom(0);
 
@@ -465,7 +465,7 @@ export default function UploadModal({
                         type="button"
                         onClick={onClose}
                         disabled={isBusy}
-                        className="ml-auto rounded-full p-2 text-zinc-400 transition hover:bg-zinc-800 hover:text-white disabled:opacity-40"
+                        className="ml-auto rounded-full p-2 text-zinc-400 transition hover:bg-zinc-800 hover:text-white disabled:opacity-40 hover:cursor-pointer"
                     >
                         <X size={22} />
                     </button>
@@ -960,7 +960,7 @@ export default function UploadModal({
                                         isUploading
                                     }
                                     onClick={handleUpload}
-                                    className="flex items-center gap-2 rounded-full bg-green-500 px-6 py-2 font-medium text-black transition hover:bg-green-400 disabled:cursor-not-allowed disabled:opacity-40"
+                                    className="flex items-center gap-2 rounded-full bg-green-500 px-6 py-2 font-medium text-black transition hover:bg-green-400 disabled:cursor-not-allowed disabled:opacity-40 hover: cursor-pointer"
                                 >
                                     <Upload size={17} />
 
