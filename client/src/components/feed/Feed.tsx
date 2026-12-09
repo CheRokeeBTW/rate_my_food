@@ -21,6 +21,7 @@ export function Feed({ onRequireAuth } : FeedProps){
     const [currentIndex, setCurrentIndex] = useState(0);
     const [nextCursor, setNextCursor] = useState<string | null>(null);
     const [isFetching, setIsFetching] = useState(false);
+    // const [isLoading, setIsLoading] = useState(false);
     const currentPost = posts[currentIndex];
     const token = useTokenStore(state => state.accessToken);
     const isInitialized = useTokenStore(state => state.isInitialized);
@@ -79,7 +80,7 @@ export function Feed({ onRequireAuth } : FeedProps){
     const handleNext = async () => {
         if (!currentPost) {
             return;
-        }
+        };
 
         try {
             await markPostViewed(currentPost.id);
@@ -135,6 +136,12 @@ export function Feed({ onRequireAuth } : FeedProps){
 
     console.log(posts, "POSTS");
     console.log(currentPost, "CURRENT POST");
+
+    if(isFetching) return(
+        <div className="flex justify-center items-center h-screen">
+            <div className="w-8 h-8 border-4 border-gray-300 border-t-white rounded-full animate-spin"></div>
+        </div>
+    );
 
     if (!currentPost) {
         return (

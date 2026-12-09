@@ -13,7 +13,7 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen bg-zinc-950/10">
       <header>
-          <NavBar onRequireAuth={() => setAuthModal("login")}/>
+        <NavBar onRequireAuth={() => setAuthModal("login")}/>
       </header>
       <main className="flex flex-1 justify-center items-center">
         <Feed onRequireAuth={() => setAuthModal("login")}/>

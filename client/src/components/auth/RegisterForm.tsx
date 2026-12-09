@@ -67,7 +67,7 @@ export default function RegisterForm({ onClose, onSwitchToLogin } : RegisterForm
     if (username.length < 2 || username.length > 20) {
       setErrors(prev => ({
         ...prev,
-        username: "Username must be from 2 to 20 characters",
+        username: "Username must be from 3 to 20 characters",
       }));
       return;
     }
@@ -174,9 +174,13 @@ export default function RegisterForm({ onClose, onSwitchToLogin } : RegisterForm
                             }`}
                             placeholder="JohnTheFoodCritic"
                             />
-                            {errors.username && (
+                            {errors.username ? (
                             <p className="text-sm text-red-500">
                                 {errors.username}
+                            </p>
+                            ) : (
+                            <p className="text-xs mt-2 text-gray-300">
+                                Should be from 3 to 20 chars
                             </p>
                             )}
                         </div>
@@ -193,9 +197,13 @@ export default function RegisterForm({ onClose, onSwitchToLogin } : RegisterForm
                                 : "border-zinc-500"
                             }`}
                             />
-                            {errors.password && (
+                            {errors.password ? (
                             <p className="text-sm text-red-500">
                                 {errors.password}
+                            </p>
+                            ) : (
+                            <p className="text-xs mt-2 text-gray-300">
+                                Should be at least 8 chars
                             </p>
                             )}
                         </div>

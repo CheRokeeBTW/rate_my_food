@@ -22,7 +22,7 @@ export class AuthController {
         const cookieOptions = {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
-            sameSite: 'none' as const,
+            sameSite: process.env.NODE_ENV === 'production' ? 'none' as const : 'lax' as const,
         };
 
         response.cookie('refresh_token', refreshToken, {
@@ -46,7 +46,7 @@ export class AuthController {
         const cookieOptions = {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
-            sameSite: 'none' as const,
+            sameSite: process.env.NODE_ENV === 'production' ? 'none' as const : 'lax' as const,
         };
 
         response.cookie('refresh_token', refreshToken, {
@@ -73,7 +73,7 @@ export class AuthController {
         response.cookie('refresh_token', newRefreshToken, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
-            sameSite: 'none',
+            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
             maxAge: 1000 * 60 * 60 * 24 * 7,
             },
         );
@@ -95,7 +95,7 @@ export class AuthController {
         response.clearCookie('refresh_token', {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
-            sameSite: 'none',
+            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
         });
 
         return {
