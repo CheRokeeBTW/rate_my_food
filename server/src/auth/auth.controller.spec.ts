@@ -81,7 +81,7 @@ describe('AuthController', () => {
         {
           httpOnly: true,
           secure: false,
-          sameSite: 'none',
+          sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
           maxAge: 1000 * 60 * 60 * 24 * 7,
         },
       );
@@ -123,7 +123,7 @@ describe('AuthController', () => {
         {
           httpOnly: true,
           secure: false,
-          sameSite: 'none',
+          sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
           maxAge: 1000 * 60 * 60 * 24 * 7,
         },
       );
@@ -166,7 +166,7 @@ describe('AuthController', () => {
         {
           httpOnly: true,
           secure: false,
-          sameSite: 'none',
+          sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
           maxAge: 1000 * 60 * 60 * 24 * 7,
         },
       );
@@ -221,7 +221,7 @@ describe('AuthController', () => {
         {
           httpOnly: true,
           secure: false,
-          sameSite: 'none',
+          sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
         },
       );
     });
@@ -251,7 +251,7 @@ describe('AuthController', () => {
         {
           httpOnly: true,
           secure: false,
-          sameSite: 'none',
+          sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
         },
       );
     });
