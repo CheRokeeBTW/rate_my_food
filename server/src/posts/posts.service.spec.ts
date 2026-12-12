@@ -126,6 +126,7 @@ describe('PostsService', () => {
         select: {
           id: true,
           username: true,
+          avatarUrl: true,
         },
       },
     };
@@ -144,6 +145,7 @@ describe('PostsService', () => {
       author: {
         id: `user-${index}`,
         username: `user${index}`,
+        avatarUrl: `user${index}`,
       },
     });
 

@@ -95,6 +95,7 @@ async getFeed(
         select: {
           id: true,
           username: true,
+          avatarUrl: true,
         },
       },
 
