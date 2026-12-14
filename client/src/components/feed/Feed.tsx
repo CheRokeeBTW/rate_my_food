@@ -13,6 +13,7 @@ import { Check } from "lucide-react";
 import { Post } from "@/app/helper/types";
 import { FeedProps } from "@/app/helper/types";
 import { CreateRatingT } from "@/app/helper/types";
+import { getUserProfile } from "@/app/services/user.service";
 
 const PREFETCH_THRESHOLD = 2;
 

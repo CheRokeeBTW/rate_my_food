@@ -13,10 +13,8 @@ export class UsersController {
     ) {}
 
     @UseGuards(JwtAuthGuard)
-    @Get('/me')
-    getProfile(@Req() req: Request) {
-        const userId = req.user!.sub;
-
+    @Get(':userId')
+    getProfile(@Param('userId') userId: string) {
         return this.usersService.getProfile(userId);
     }
 
@@ -60,8 +58,8 @@ export class UsersController {
         return this.usersService.deleteAvatar(userId)
     }
 
-    @Get(':id')
-    getUserId(@Param('id') id: string) {
-        return this.usersService.getUserById(id);
-    }
+    // @Get(':id')
+    // getUserId(@Param('id') id: string) {
+    //     return this.usersService.getUserById(id);
+    // }
 }

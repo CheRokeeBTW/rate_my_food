@@ -1,8 +1,8 @@
 import { apiFetch } from "./token.service";
 
-export async function getUserProfile() {
+export async function getUserProfile(userId: string) {
   const response = await apiFetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/users/me`)
+    `${process.env.NEXT_PUBLIC_API_URL}/users/${userId}`)
 
   const data = await response.json();
 

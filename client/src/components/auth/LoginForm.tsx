@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation";
 import { Inter } from "next/font/google";
-import { loginUser } from "@/app/services/auth.service";
+import { loginUser, getUser } from "@/app/services/auth.service";
 import { X } from "lucide-react";
 import { useTokenStore } from "@/stores/auth.stores";
 import { LoginFormProps, Errors } from "@/app/helper/types";
@@ -24,6 +24,7 @@ export default function LoginForm({ onClose, onSwitchToRegister } : LoginFormPro
     const [errors, setErrors] = useState<Errors>(emptyErrors)
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const router = useRouter();
+    const setUser = useTokenStore(state => state.setUser);
     const setAccessToken = useTokenStore(state => state.setAccessToken);
 
     const handleLogin = async () => {
@@ -40,6 +41,7 @@ export default function LoginForm({ onClose, onSwitchToRegister } : LoginFormPro
       console.log("User logged in:", data);
 
       setAccessToken(data.accessToken);
+      setUser(data.user);
 
       onClose();
 

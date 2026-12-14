@@ -30,8 +30,6 @@ export class AuthService {
             password: hashedPassWord,
         });
 
-        const { password, ...safeUser } = user;
-
         const payload = { username: user.username, sub: user.id };
 
         const accessToken = this.jwtService.sign(payload);
@@ -43,8 +41,16 @@ export class AuthService {
             userId: user.id
         })
 
-        return { ...safeUser, accessToken, refreshToken }
-    }
+        return { 
+            accessToken, 
+            refreshToken,
+            user: {
+                id: user.id,
+                username: user.username,
+                avatarUrl: user.avatarUrl,
+            },
+         };
+    };
 
     async loginUser( {email, password} : {email: string, password: string} ) {
         const user = await this.usersService.getUserByEmail(email)
@@ -70,7 +76,15 @@ export class AuthService {
             userId: user.id
         })
 
-        return { accessToken, refreshToken }
+        return {
+            accessToken,
+            refreshToken,
+            user: {
+                id: user.id,
+                username: user.username,
+                avatarUrl: user.avatarUrl,
+            },
+        };
     }
 
     async getMe(id: string){

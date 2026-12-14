@@ -9,6 +9,7 @@ import { followUser, unfollowUser } from "@/app/services/follow.service";
 import UserAvatar from "../avatar/Avatar";
 import AverageRating from "./AverageRating";
 import { FoodCardProps } from "@/app/helper/types";
+import { useRouter } from "next/navigation";
 
 export default function FoodCard({
   post,
@@ -24,6 +25,7 @@ export default function FoodCard({
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<String | null>(null);
   const [isFollowing, setIsFollowing] = useState<boolean>(post.isFollowing);
+  const router = useRouter();
 
   const ratingCount = post.ratingCount
 
@@ -89,6 +91,12 @@ export default function FoodCard({
     }
   };
 
+  const handleUserProfile = (userId: string) => {
+    if (!userId) return;
+
+    router.push(`/profile/${userId}`);
+  };
+
   return (
     <div className="relative mx-auto w-full max-w-[1200px]">
       <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-[1.15fr_0.85fr]">
@@ -120,7 +128,10 @@ export default function FoodCard({
 
         <aside className="flex min-h-[520px] flex-col rounded-[26px] border border-white/10 bg-[#1a1b17]/95 p-5 backdrop-blur-xl sm:h-[min(72svh,680px)] sm:p-7">
           <div className="hidden items-center gap-3 sm:flex">
-            <div className="grid size-11 shrink-0 place-items-center rounded-full border border-white/10 bg-[#c79775] text-xs font-bold text-white">
+            <div 
+              className="hover:cursor-pointer grid size-11 shrink-0 place-items-center rounded-full border border-white/10 bg-[#c79775] text-xs font-bold text-white"
+              onClick={() => handleUserProfile(post.author.id)}
+            >
               <UserAvatar
                 username={post.author.username}
                 avatarUrl={post.author.avatarUrl}

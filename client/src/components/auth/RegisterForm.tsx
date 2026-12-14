@@ -3,9 +3,10 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation";
 import { Inter } from "next/font/google";
-import { registerUser } from "@/app/services/auth.service";
+import { registerUser, getUser } from "@/app/services/auth.service";
 import { useTokenStore } from "@/stores/auth.stores";
 import { X } from "lucide-react";
+import { stat } from "fs";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -41,6 +42,7 @@ export default function RegisterForm({ onClose, onSwitchToLogin } : RegisterForm
     const [confirmPassword, setConfirmPassword] = useState<string>("");
     const setAccessToken = useTokenStore(state => state.setAccessToken);
     const router = useRouter();
+    const setUser = useTokenStore(state => state.setUser);
 
     const handleRegister = async () => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -100,6 +102,7 @@ export default function RegisterForm({ onClose, onSwitchToLogin } : RegisterForm
       console.log("User registered:", data);
 
       setAccessToken(data.accessToken);
+      setUser(data.user);
 
       onClose();
 

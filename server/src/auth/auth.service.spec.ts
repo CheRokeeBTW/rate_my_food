@@ -77,6 +77,7 @@ describe('AuthService', () => {
         email: dto.email,
         username: dto.username,
         password: 'hashed-password',
+        avatarUrl: null,
       };
 
       usersMock.getUserByEmail.mockResolvedValue(null);
@@ -93,16 +94,19 @@ describe('AuthService', () => {
 
       const result = await service.registerUser(dto);
 
-      expect(result).toMatchObject({
-        id: 'user-1',
-        email: dto.email,
-        username: dto.username,
+      expect(result).toEqual({
+        accessToken: 'access-token',
+        refreshToken: expect.any(String),
+        user: {
+          id: 'user-1',
+          username: 'testuser',
+          avatarUrl: null,
+        },
       });
 
-      expect(result).not.toHaveProperty('password');
+      expect(result.user).not.toHaveProperty('password');
+      expect(result.user).not.toHaveProperty('email');
 
-      expect(result.accessToken).toBe('access-token');
-      expect(result.refreshToken).toEqual(expect.any(String));
       expect(result.refreshToken).toHaveLength(128);
 
       expect(usersMock.getUserByEmail).toHaveBeenCalledWith(dto.email);
@@ -159,6 +163,7 @@ describe('AuthService', () => {
         email: 'test@test.com',
         username: 'testuser',
         password: 'hashed-password',
+        avatarUrl: null,
       };
 
       usersMock.getUserByEmail.mockResolvedValue(user);
@@ -176,8 +181,19 @@ describe('AuthService', () => {
         password: 'password123',
       });
 
-      expect(result.accessToken).toBe('access-token');
-      expect(result.refreshToken).toEqual(expect.any(String));
+      expect(result).toEqual({
+        accessToken: 'access-token',
+        refreshToken: expect.any(String),
+        user: {
+          id: 'user-1',
+          username: 'testuser',
+          avatarUrl: null,
+        },
+      });
+
+      expect(result.user).not.toHaveProperty('password');
+      expect(result.user).not.toHaveProperty('email');
+
       expect(result.refreshToken).toHaveLength(128);
 
       expect(usersMock.getUserByEmail).toHaveBeenCalledWith(
