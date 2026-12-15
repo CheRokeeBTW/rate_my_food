@@ -24,6 +24,7 @@ export default function LoginForm({ onClose, onSwitchToRegister } : LoginFormPro
     const [errors, setErrors] = useState<Errors>(emptyErrors)
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const router = useRouter();
+    const setInitialized = useTokenStore(state => state.setInitialized);
     const setUser = useTokenStore(state => state.setUser);
     const setAccessToken = useTokenStore(state => state.setAccessToken);
 
@@ -38,10 +39,18 @@ export default function LoginForm({ onClose, onSwitchToRegister } : LoginFormPro
         password
       );
 
+      console.log("LOGIN RESPONSE:", data);
+console.log("USER ID FROM RESPONSE:", data.user?.id);
+
+
       console.log("User logged in:", data);
 
       setAccessToken(data.accessToken);
       setUser(data.user);
+
+      console.log(
+  "ZUSTAND AFTER LOGIN:",
+  useTokenStore.getState().user)
 
       onClose();
 

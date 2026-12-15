@@ -38,7 +38,7 @@ export class AuthController {
         @Body() {email, password}: {email: string, password: string},
         @Res({ passthrough: true }) response: Response,
     ) {
-        const { accessToken, refreshToken } = await this.authService.loginUser({
+        const { accessToken, refreshToken, user } = await this.authService.loginUser({
             email,
             password
         });
@@ -54,7 +54,7 @@ export class AuthController {
             maxAge: 1000 * 60 * 60 * 24 * 7, 
         });
 
-        return { accessToken };
+        return { accessToken, user };
     }
 
     @Post('refresh')

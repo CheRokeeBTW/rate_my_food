@@ -12,7 +12,6 @@ export class UsersController {
         private readonly usersService: UsersService,
     ) {}
 
-    @UseGuards(JwtAuthGuard)
     @Get(':userId')
     getProfile(@Param('userId') userId: string) {
         return this.usersService.getProfile(userId);

@@ -27,6 +27,7 @@ export default function Profile() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    console.log(user?.id, "USERID")
     if (!isInitialized) return;
 
     if (!user?.id) {
@@ -35,6 +36,8 @@ export default function Profile() {
     }
 
     const fetchProfile = async () => {
+      setIsLoading(true);
+
       try {
         const data = await getUserProfile(user.id);
         setProfile(data);
