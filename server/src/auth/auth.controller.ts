@@ -16,8 +16,18 @@ export class AuthController {
     async registerUser(
         @Body() dto: RegisterAuthDto,
         @Res({ passthrough: true }) response: Response,
+        @Req() req: Request,
     ) {
-        const { accessToken, refreshToken } = await this.authService.registerUser(dto);
+        const visitorToken = req.cookies?.visitor_id;
+
+        if(!visitorToken){
+            throw new UnauthorizedException('Visitor identity not found');
+        };
+
+        const { accessToken, refreshToken } = await this.authService.registerUser(
+            {dto},
+            visitorToken
+        );
 
         const cookieOptions = {
             httpOnly: true,
@@ -37,11 +47,20 @@ export class AuthController {
     async login(
         @Body() {email, password}: {email: string, password: string},
         @Res({ passthrough: true }) response: Response,
+        @Req() req: Request,
     ) {
+        const visitorToken = req.cookies?.visitor_id;
+
+        if(!visitorToken){
+            throw new UnauthorizedException('Visitor identity not found');
+        };
+
         const { accessToken, refreshToken, user } = await this.authService.loginUser({
             email,
             password
-        });
+        },
+            visitorToken
+        );
 
         const cookieOptions = {
             httpOnly: true,

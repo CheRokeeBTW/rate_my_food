@@ -6,6 +6,7 @@ import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
 import { randomBytes, createHash } from 'crypto';
 import { SessionsService } from './sessions/sessions.service';
+import { VisitorIdentityService } from 'src/visitor-identity/visitor-identity.service';
 
 @Injectable()
 export class AuthService {
@@ -14,9 +15,13 @@ export class AuthService {
         private readonly usersService: UsersService,
         private readonly jwtService: JwtService,
         private readonly sessionService: SessionsService,
+        private readonly visitorIdentityService: VisitorIdentityService,
     ) {}
 
-    async registerUser(dto: RegisterAuthDto){
+    async registerUser(
+        {dto} : {dto: RegisterAuthDto},
+        visitorToken : string
+    ){
         const existingEmail = await this.usersService.getUserByEmail(dto.email);
 
         if(existingEmail){
@@ -33,6 +38,11 @@ export class AuthService {
         const payload = { username: user.username, sub: user.id };
 
         const accessToken = this.jwtService.sign(payload);
+
+        await this.visitorIdentityService.associateWithUser(
+            visitorToken,
+            user.id,
+        );
 
         const refreshToken = randomBytes(64).toString('hex');
 
@@ -52,7 +62,10 @@ export class AuthService {
          };
     };
 
-    async loginUser( {email, password} : {email: string, password: string} ) {
+    async loginUser( 
+        {email, password} : {email: string, password: string},
+        visitorToken: string,
+     ) {
         const user = await this.usersService.getUserByEmail(email)
 
         if (!user) {
@@ -69,12 +82,18 @@ export class AuthService {
 
         const accessToken = this.jwtService.sign(payload);
 
+        await this.visitorIdentityService.associateWithUser(
+            visitorToken,
+            user.id,
+        );
+
         const refreshToken = randomBytes(64).toString('hex');
 
         await this.sessionService.createSession({
             refreshToken, 
             userId: user.id
         })
+
 
         return {
             accessToken,

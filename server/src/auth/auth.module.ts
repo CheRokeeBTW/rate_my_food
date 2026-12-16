@@ -7,6 +7,7 @@ import { SessionsModule } from './sessions/sessions.module';
 import { ConfigModule } from '@nestjs/config';
 import { ConfigService } from '@nestjs/config';
 import { AuthGuardModule } from './guards/auth-guard.module';
+import { visitorIdentityModule } from 'src/visitor-identity/visitor-identity.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { AuthGuardModule } from './guards/auth-guard.module';
     AuthGuardModule,
     UsersModule,
     SessionsModule,
+    visitorIdentityModule
   ],
 
   controllers: [AuthController],

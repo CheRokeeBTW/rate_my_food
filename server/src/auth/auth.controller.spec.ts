@@ -67,13 +67,26 @@ describe('AuthController', () => {
         cookie: jest.fn(),
       } as any;
 
-      const result = await controller.registerUser(dto, response);
+      const request = {
+        cookies: {
+          visitor_id: 'test-visitor-token',
+        },
+      } as any;
+
+      const result = await controller.registerUser(
+        dto,
+        response,
+        request,
+      );
 
       expect(result).toEqual({
         accessToken: 'access-token',
       });
 
-      expect(authServiceMock.registerUser).toHaveBeenCalledWith(dto);
+      expect(authServiceMock.registerUser).toHaveBeenCalledWith(
+        { dto },
+        'test-visitor-token',
+      );
 
       expect(response.cookie).toHaveBeenCalledWith(
         'refresh_token',
@@ -91,13 +104,26 @@ describe('AuthController', () => {
 
   describe('login', () => {
     it('should login and set refresh token cookie', async () => {
+      const user = {
+        id: 'user-1',
+        username: 'testuser',
+        avatarUrl: null,
+      };
+
       authServiceMock.loginUser.mockResolvedValue({
         accessToken: 'access-token',
         refreshToken: 'refresh-token',
+        user,
       });
 
       const response = {
         cookie: jest.fn(),
+      } as any;
+
+      const request = {
+        cookies: {
+          visitor_id: 'test-visitor-token',
+        },
       } as any;
 
       const result = await controller.login(
@@ -106,17 +132,22 @@ describe('AuthController', () => {
           password: 'password123',
         },
         response,
+        request,
       );
 
       expect(result).toEqual({
         accessToken: 'access-token',
+        user
       });
 
-      expect(authServiceMock.loginUser).toHaveBeenCalledWith({
-        email: 'test@test.com',
-        password: 'password123',
-      });
-
+      expect(authServiceMock.loginUser).toHaveBeenCalledWith(
+        {
+          email: 'test@test.com',
+          password: 'password123',
+        },
+        'test-visitor-token',
+      );
+      
       expect(response.cookie).toHaveBeenCalledWith(
         'refresh_token',
         'refresh-token',

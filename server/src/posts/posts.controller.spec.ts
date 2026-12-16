@@ -1,14 +1,19 @@
+
 import { Test, TestingModule } from '@nestjs/testing';
 import { PostsController } from './posts.controller';
 import { PostsService } from './posts.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guards';
-import { getVisitorKey } from '../utils/visitorKey';
 import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard';
+import { getVisitorKey } from '../utils/visitorKey';
+import { VisitorIdentityService } from '../visitor-identity/visitor-identity.service';
 
 jest.mock('../utils/visitorKey');
 
 describe('PostsController', () => {
   let controller: PostsController;
+  let visitorIdentityServiceMock: {
+    resolveUserId: jest.Mock;
+  };
 
   const postsServiceMock = {
     getPosts: jest.fn(),
@@ -25,12 +30,20 @@ describe('PostsController', () => {
   beforeEach(async () => {
     jest.clearAllMocks();
 
+    visitorIdentityServiceMock = {
+      resolveUserId: jest.fn(),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       controllers: [PostsController],
       providers: [
         {
           provide: PostsService,
           useValue: postsServiceMock,
+        },
+        {
+          provide: VisitorIdentityService,
+          useValue: visitorIdentityServiceMock,
         },
       ],
     })
@@ -79,6 +92,7 @@ describe('PostsController', () => {
     it('should get visitor identity and return feed', async () => {
       const visitor = {
         userId: 'user-1',
+        visitorId: 'visitor-123',
       };
 
       const feed = {
@@ -92,7 +106,7 @@ describe('PostsController', () => {
         nextCursor: null,
       };
 
-      getVisitorKeyMock.mockReturnValue(visitor);
+      getVisitorKeyMock.mockResolvedValue(visitor);
       postsServiceMock.getFeed.mockResolvedValue(feed);
 
       const req = {} as any;
@@ -101,7 +115,13 @@ describe('PostsController', () => {
       const result = await controller.getFeed(undefined, req, res);
 
       expect(result).toEqual(feed);
-      expect(getVisitorKeyMock).toHaveBeenCalledWith(req, res);
+
+      expect(getVisitorKeyMock).toHaveBeenCalledWith(
+        req,
+        res,
+        visitorIdentityServiceMock,
+      );
+
       expect(postsServiceMock.getFeed).toHaveBeenCalledWith(
         undefined,
         visitor,
@@ -110,10 +130,11 @@ describe('PostsController', () => {
 
     it('should pass cursor to PostsService', async () => {
       const visitor = {
+        userId: 'user-1',
         visitorId: 'visitor-123',
       };
 
-      getVisitorKeyMock.mockReturnValue(visitor);
+      getVisitorKeyMock.mockResolvedValue(visitor);
       postsServiceMock.getFeed.mockResolvedValue({
         items: [],
         nextCursor: null,
@@ -135,6 +156,7 @@ describe('PostsController', () => {
     it('should mark a post as viewed', async () => {
       const visitor = {
         userId: 'user-1',
+        visitorId: 'visitor-123',
       };
 
       const view = {
@@ -143,7 +165,7 @@ describe('PostsController', () => {
         userId: 'user-1',
       };
 
-      getVisitorKeyMock.mockReturnValue(visitor);
+      getVisitorKeyMock.mockResolvedValue(visitor);
       postsServiceMock.markPostViewed.mockResolvedValue(view);
 
       const req = {} as any;
@@ -156,7 +178,13 @@ describe('PostsController', () => {
       );
 
       expect(result).toEqual(view);
-      expect(getVisitorKeyMock).toHaveBeenCalledWith(req, res);
+
+      expect(getVisitorKeyMock).toHaveBeenCalledWith(
+        req,
+        res,
+        visitorIdentityServiceMock,
+      );
+
       expect(postsServiceMock.markPostViewed).toHaveBeenCalledWith(
         'post-1',
         visitor,
@@ -182,36 +210,36 @@ describe('PostsController', () => {
   });
 
   describe('createPost', () => {
-it('should create a post using the authenticated user id', async () => {
-  const dto = {
-    title: 'Pizza',
-    description: 'Homemade pepperoni pizza',
-    imageUrl: 'pizza.jpg',
-    tags: ['italian', 'dinner'],
-  };
+    it('should create a post using the authenticated user id', async () => {
+      const dto = {
+        title: 'Pizza',
+        description: 'Homemade pepperoni pizza',
+        imageUrl: 'pizza.jpg',
+        tags: ['italian', 'dinner'],
+      };
 
-  const createdPost = {
-    id: 'post-1',
-    ...dto,
-    authorId: 'user-1',
-  };
+      const createdPost = {
+        id: 'post-1',
+        ...dto,
+        authorId: 'user-1',
+      };
 
-  postsServiceMock.createPost.mockResolvedValue(createdPost);
+      postsServiceMock.createPost.mockResolvedValue(createdPost);
 
-  const req = {
-    user: {
-      sub: 'user-1',
-    },
-  } as any;
+      const req = {
+        user: {
+          sub: 'user-1',
+        },
+      } as any;
 
-  const result = await controller.createPost(dto, req);
+      const result = await controller.createPost(dto, req);
 
-  expect(result).toEqual(createdPost);
-  expect(postsServiceMock.createPost).toHaveBeenCalledWith(
-    dto,
-    'user-1',
-  );
-});
+      expect(result).toEqual(createdPost);
+      expect(postsServiceMock.createPost).toHaveBeenCalledWith(
+        dto,
+        'user-1',
+      );
+    });
   });
 
   describe('updatePost', () => {

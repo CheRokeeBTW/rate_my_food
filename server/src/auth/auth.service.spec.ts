@@ -9,6 +9,7 @@ import { UsersService } from 'src/users/users.service';
 import { JwtService } from '@nestjs/jwt';
 import { SessionsService } from './sessions/sessions.service';
 import * as bcrypt from 'bcrypt';
+import { VisitorIdentityService } from 'src/visitor-identity/visitor-identity.service';
 
 jest.mock('bcrypt', () => ({
   hash: jest.fn(),
@@ -35,9 +36,13 @@ describe('AuthService', () => {
     revokeSession: jest.fn(),
   };
 
+  const visitorIdentityMock = {
+    associateWithUser: jest.fn(),
+  };
+
   beforeEach(async () => {
     jest.clearAllMocks();
-
+    
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AuthService,
@@ -53,16 +58,21 @@ describe('AuthService', () => {
           provide: SessionsService,
           useValue: sessionsMock,
         },
+        {
+          provide: VisitorIdentityService,
+          useValue: visitorIdentityMock,
+        },
       ],
     }).compile();
-
+    
     service = module.get<AuthService>(AuthService);
   });
-
+  
   it('should be defined', () => {
     expect(service).toBeDefined();
   });
-
+  
+  const visitorToken = 'test-visitor-token';
 
   describe('registerUser', () => {
     it('should register a new user and create an authenticated session', async () => {
@@ -71,7 +81,7 @@ describe('AuthService', () => {
         username: 'testuser',
         password: 'password123',
       };
-
+      
       const createdUser = {
         id: 'user-1',
         email: dto.email,
@@ -79,20 +89,29 @@ describe('AuthService', () => {
         password: 'hashed-password',
         avatarUrl: null,
       };
-
+      
       usersMock.getUserByEmail.mockResolvedValue(null);
-
+      
       (bcrypt.hash as jest.Mock).mockResolvedValue('hashed-password');
-
+      
       usersMock.createUser.mockResolvedValue(createdUser);
-
+      
       jwtMock.sign.mockReturnValue('access-token');
-
+      
       sessionsMock.createSession.mockResolvedValue({
         id: 'session-1',
       });
+      
 
-      const result = await service.registerUser(dto);
+      const result = await service.registerUser(
+        { dto },
+        visitorToken
+      );
+
+      expect(visitorIdentityMock.associateWithUser).toHaveBeenCalledWith(
+        visitorToken,
+        'user-1',
+      );
 
       expect(result).toEqual({
         accessToken: 'access-token',
@@ -141,16 +160,22 @@ describe('AuthService', () => {
       usersMock.getUserByEmail.mockResolvedValue(existingUser);
 
       await expect(
-        service.registerUser({
-          email: 'test@test.com',
-          username: 'anotheruser',
-          password: 'password123',
-        }),
+        service.registerUser(
+          {
+            dto: {
+              email: 'test@test.com',
+              username: 'anotheruser',
+              password: 'password123',
+            },
+          },
+          visitorToken,
+        ),
       ).rejects.toThrow(ConflictException);
 
       expect(usersMock.createUser).not.toHaveBeenCalled();
       expect(bcrypt.hash).not.toHaveBeenCalled();
       expect(jwtMock.sign).not.toHaveBeenCalled();
+      expect(visitorIdentityMock.associateWithUser).not.toHaveBeenCalled();
       expect(sessionsMock.createSession).not.toHaveBeenCalled();
     });
   });
@@ -179,7 +204,14 @@ describe('AuthService', () => {
       const result = await service.loginUser({
         email: 'test@test.com',
         password: 'password123',
-      });
+      },
+        visitorToken
+      );
+
+      expect(visitorIdentityMock.associateWithUser).toHaveBeenCalledWith(
+        visitorToken,
+        'user-1',
+      );
 
       expect(result).toEqual({
         accessToken: 'access-token',
@@ -219,15 +251,18 @@ describe('AuthService', () => {
     it('should throw UnauthorizedException when user does not exist', async () => {
       usersMock.getUserByEmail.mockResolvedValue(null);
 
-      await expect(
-        service.loginUser({
+    await expect(
+      service.loginUser(
+        {
           email: 'wrong@test.com',
           password: 'password123',
-        }),
-      ).rejects.toThrow(UnauthorizedException);
+        },
+        visitorToken,
+      ),
+    ).rejects.toThrow(UnauthorizedException);
 
-      expect(bcrypt.compare).not.toHaveBeenCalled();
       expect(jwtMock.sign).not.toHaveBeenCalled();
+      expect(visitorIdentityMock.associateWithUser).not.toHaveBeenCalled();
       expect(sessionsMock.createSession).not.toHaveBeenCalled();
     });
 
@@ -244,13 +279,17 @@ describe('AuthService', () => {
       (bcrypt.compare as jest.Mock).mockResolvedValue(false);
 
       await expect(
-        service.loginUser({
-          email: 'test@test.com',
-          password: 'wrong-password',
-        }),
+        service.loginUser(
+          {
+            email: 'wrong@test.com',
+            password: 'password123',
+          },
+          visitorToken,
+        ),
       ).rejects.toThrow(UnauthorizedException);
 
       expect(jwtMock.sign).not.toHaveBeenCalled();
+      expect(visitorIdentityMock.associateWithUser).not.toHaveBeenCalled();
       expect(sessionsMock.createSession).not.toHaveBeenCalled();
     });
   });

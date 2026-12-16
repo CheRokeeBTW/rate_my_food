@@ -1,20 +1,14 @@
 import crypto from "crypto";
 import type { Request, Response } from "express";
+import { VisitorIdentityService } from "../visitor-identity/visitor-identity.service.js";
 
 const VISITOR_COOKIE = "visitor_id";
 
-export function getVisitorKey(
+export async function getVisitorKey(
   req: Request,
   res: Response,
+  visitorIdentityService: VisitorIdentityService,
 ) {
-  const authenticatedUser = req.user;
-
-  if (authenticatedUser) {
-    return {
-      userId: authenticatedUser.sub,
-      visitorId: undefined,
-    };
-  }
 
   let visitorId = req.cookies?.[VISITOR_COOKIE];
 
@@ -24,17 +18,19 @@ export function getVisitorKey(
     res.cookie(VISITOR_COOKIE, visitorId, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
       maxAge: 1000 * 60 * 60 * 24 * 365,
+      path: "/",
     });
   }
 
-  console.log("VISITOR KEY:", {
-    user: req.user,
-});
+  const authenticatedUserId = req.user?.sub;
+
+  const userId = authenticatedUserId
+    ?? await visitorIdentityService.resolveUserId(visitorId);
 
   return {
-    userId: undefined,
+    userId,
     visitorId,
   };
 }

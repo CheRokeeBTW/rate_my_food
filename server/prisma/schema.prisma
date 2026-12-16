@@ -36,23 +36,24 @@ model RefreshToken {
 }
 
 model User {
-  id             String   @id @default(uuid())
-  email          String   @unique
-  username       String   @unique
-  password       String
-  avatarUrl      String?
-  avatarPublicId String?
-  followers      Follow[] @relation("UserFollowers")
-  following      Follow[] @relation("UserFollowing")
-  createdAt      DateTime @default(now())
+  id                String   @id @default(uuid())
+  email             String   @unique
+  username          String   @unique
+  password          String
+  avatarUrl         String?
+  avatarPublicId    String?
+  followers         Follow[] @relation("UserFollowers")
+  following         Follow[] @relation("UserFollowing")
+  createdAt         DateTime @default(now())
 
   role UserRole @default(USER)
 
-  posts          Post[]
-  submissions    PostSubmission[]
-  ratings        Rating[]
-  refreshTokens  RefreshToken[]
-  postViews      PostView[]     @relation("UserPostViews")
+  posts             Post[]
+  submissions       PostSubmission[]
+  ratings           Rating[]
+  refreshTokens     RefreshToken[]
+  postViews         PostView[]     @relation("UserPostViews")
+  visitorIdentities VisitorIdentity[]
 }
 
 model Follow{
@@ -128,4 +129,17 @@ model PostSubmission {
 
   authorId String
   author   User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+}
+
+model VisitorIdentity {
+  id         String   @id @default(uuid())
+  tokenHash  String   @unique
+
+  userId     String
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
 }
